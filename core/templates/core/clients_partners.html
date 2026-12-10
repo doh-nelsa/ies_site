@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet organisations featured in the Industrial Essentials Supplier company profile.">
+  <title>Clients &amp; Partners | IES</title>
+  <style>
+    :root{--navy:#211f72;--navy-dark:#17164f;--blue:var(--navy-dark);--orange:#f15a24;--ink:#182033;--muted:#687386;--line:#e5e9ef;--wash:#f5f7fa}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.65 Inter,Arial,sans-serif;background:#fff}a{color:inherit}.container{width:min(1160px,calc(100% - 40px));margin:auto}
+    .utility{background:var(--navy);color:#dce4f4;font-size:.84rem}.utility-inner{min-height:38px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+    header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}.nav-wrap{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto}.brand img{display:block;width:auto;height:76px;max-width:180px;object-fit:contain}.brand-name{color:var(--navy);font-size:.68rem;font-weight:850;line-height:1;letter-spacing:.035em;white-space:nowrap}.nav{display:flex;align-items:center;gap:22px}.nav a{text-decoration:none;font-weight:650;font-size:.93rem}.nav a:hover,.nav a[aria-current="page"]{color:var(--orange)}.nav-actions{display:flex;align-items:center;gap:12px}.language-switch{display:inline-flex;align-items:center}.language-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:68px;min-height:40px;padding:7px 10px;border:1px solid rgba(23,31,97,.2);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}.language-toggle svg{order:-1;display:block;width:20px;height:20px;flex:0 0 20px;color:var(--orange)}.button{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:0 23px;border-radius:999px;background:var(--orange);color:#fff;text-decoration:none;font-weight:750;white-space:nowrap}.button:hover{background:#d94917}
+    .hero{position:relative;overflow:hidden;padding:76px 0 84px;color:#fff;background:linear-gradient(116deg,var(--navy-dark) 0%,var(--navy) 68%,var(--navy) 100%)}.hero:after{content:"";position:absolute;width:430px;height:430px;border:1px solid #ffffff20;border-radius:50%;right:4%;top:-210px;box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff06}.hero-content{position:relative;z-index:1;max-width:790px}.eyebrow{color:#ffc19e;text-transform:uppercase;letter-spacing:.15em;font-size:.8rem;font-weight:800}.hero h1{font-size:clamp(2.5rem,5vw,4.1rem);line-height:1.07;margin:12px 0 18px;letter-spacing:-.04em}.hero p{max-width:720px;color:#e0e7f2;font-size:1.12rem;margin:0}
+    main{padding:64px 0 82px}.section-heading{max-width:770px;margin:0 auto 35px;text-align:center}.section-heading .eyebrow{color:var(--orange);font-size:1.05rem}.section-heading h2{margin:8px 0 12px;color:var(--navy);font-size:clamp(1.55rem,2.4vw,2rem);line-height:1.2;letter-spacing:-.03em}.section-heading p{margin:0;color:var(--muted)}
+    .client-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.client-card{min-height:214px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 28px #10203a08;text-align:center;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}.client-card:hover{transform:translateY(-3px);border-color:#c8d2e1;box-shadow:0 16px 34px #10203a12}.client-logo{display:block;width:min(100%,360px);height:120px;object-fit:contain}.client-name{max-width:100%;margin-top:12px;color:var(--blue);font-size:1rem;font-weight:750;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}.profile-note{max-width:770px;margin:22px auto 0;text-align:center;color:var(--muted);font-size:.86rem}
+    .cta{margin-top:62px;padding:34px;border-radius:20px;background:var(--wash);display:flex;align-items:center;justify-content:space-between;gap:24px}.cta h2{margin:0 0 6px;color:var(--navy);font-size:clamp(1.5rem,2.5vw,2rem)}.cta p{margin:0;color:var(--muted)}footer{background:var(--navy);color:#dbe3f1;padding:24px 0;font-size:.9rem}.footer-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.footer-inner a{color:#fff}
+    @media(max-width:900px){.nav{gap:13px}.nav a{font-size:.86rem}.nav-wrap>.button{padding:0 16px}.client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.utility-inner{padding:8px 0;flex-direction:column;align-items:flex-start;gap:2px}.nav-wrap{align-items:center;padding:10px 0;flex-direction:row;flex-wrap:wrap;gap:12px}.nav{flex-wrap:wrap;gap:8px 15px}.nav a{font-size:.86rem}.nav-wrap>.button{position:absolute;right:20px;top:18px;min-height:40px;padding:0 14px;font-size:.82rem}.hero{padding:58px 0 64px}.hero h1{font-size:clamp(2.25rem,9vw,3.2rem)}main{padding:48px 0 60px}.client-grid{grid-template-columns:1fr 1fr;gap:12px}.client-card{min-height:164px;padding:18px 12px}.client-logo{height:88px}.client-name{font-size:1.05rem}.cta{margin-top:45px;padding:24px;align-items:flex-start;flex-direction:column}}
+    @media(max-width:390px){.container{width:calc(100% - 28px)}.client-grid{grid-template-columns:1fr}.client-card{min-height:178px}.client-logo{height:100px}}
+    @media(prefers-reduced-motion:reduce){.client-card{transition:none}}
+  
+
+    /* Keep the primary navigation aligned and each label on a single line. */
+    .main-nav,.nav{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;gap:clamp(8px,1vw,14px)}
+    .main-nav a,.nav a{flex:0 0 auto;white-space:nowrap}
+    @media(max-width:1100px){
+      .nav-wrap{flex-wrap:wrap;row-gap:6px}
+      .main-nav,.nav{order:3;display:flex;position:static;left:auto;right:auto;top:auto;width:100%;max-width:100%;flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap;gap:0 18px;overflow-x:auto;white-space:nowrap;padding:6px 0 10px;scrollbar-width:none}
+      .main-nav::-webkit-scrollbar,.nav::-webkit-scrollbar{display:none}
+      .main-nav a,.nav a{flex:0 0 auto;white-space:nowrap}
+      .nav-actions{order:2;margin-left:auto}
+      .menu-toggle{display:none!important}
+    }
+      .basket-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:82px;height:42px;padding:0 13px;flex:0 0 auto;border:2px solid var(--navy,#211f72);border-radius:999px;background:#f2f3ff;color:var(--navy,#211f72);font-size:.9rem;font-weight:900;text-decoration:none;box-shadow:0 2px 7px rgba(33,31,114,.12)}.basket-link:hover,.basket-link:focus-visible{border-color:var(--orange,#f15a24);color:var(--orange,#f15a24)}.basket-link svg{display:block;width:22px;height:22px;flex:0 0 22px;stroke-width:2.7}.basket-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--orange,#f15a24);color:#fff;font-size:.7rem;line-height:19px;text-align:center;font-weight:800}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  
+  <header class="site-header"><div class="container nav-wrap">
+    <a class="brand" href="{% url 'home' %}" aria-label="IES home"><img src="{% static 'core/images/ies-logo.png' %}" alt="IES logo"><span class="brand-name">INDUSTRIAL ESSENTIALS SUPPLIER</span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="{% url 'home' %}#about">About IES</a><a href="{% url 'home' %}#services">Services</a><a href="{% url 'product' %}">Products</a><a href="{% url 'clients_partners' %}" aria-current="page">Clients &amp; Partners</a><a href="{% url 'careers' %}">Careers</a><a href="{% url 'vacancies' %}">Job vacancies</a></nav><div class="nav-actions"><div class="language-switch"><button class="language-toggle" type="button" data-language-toggle data-next-language="fr" aria-label="Current language: English. Switch to French." title="Switch language to French" aria-pressed="false"><span data-current-language>EN</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c-2.7 2.7-4 5.8-4 9.2s1.3 6.5 4 9.2m0-18.4c2.7 2.7 4 5.8 4 9.2s-1.3 6.5-4 9.2"/></svg></button></div>{% include 'core/partials/cart_link.html' %}<a class="button nav-contact" href="{% url 'home' %}#contact">Contact</a></div>
+    
+  </div></header>
+  <section class="hero"><div class="container hero-content"><div class="eyebrow">Relationships built on trust</div><h1>Clients &amp; Partners</h1><p>IES values the relationships it has built across shipping, energy, engineering, inspection, and infrastructure. We work with organisations to support their industrial supply and site service needs.</p></div></section>
+  <main class="container">
+    <section aria-labelledby="organisations-title"><div class="section-heading"><div class="eyebrow">Working together</div><h2 id="organisations-title">Organisations featured in the IES company profile</h2><p>IES is proud to be associated with the organisations represented in its company profile.</p></div>
+      <div class="client-grid">{% for organisation in organisations %}<article class="client-card"><img class="client-logo" src="{% static organisation.logo %}" alt="{{ organisation.name }} logo" loading="lazy"><div class="client-name">{{ organisation.name }}</div></article>{% endfor %}</div>
+      
+    </section>
+    <section class="cta"><div><h2>Looking for an industrial supply or service partner?</h2><p>Tell our team about your project requirements and we’ll discuss the next steps.</p></div><a class="button" href="{% url 'home' %}#contact">Contact IES</a></section>
+  </main>
+  {% include 'core/partials/site_footer.html' %}
+  <script src="{% static 'core/js/language-switcher.js' %}" defer></script>
+</body>
+</html>
+
+
+
+
+

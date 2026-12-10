@@ -1,0 +1,596 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Industrial products and specialist services in Cameroon for construction, manufacturing, maritime, and offshore projects.">
+  <title>IES | Industrial Services and Supplies in Cameroon</title>
+  <style>
+    :root {
+      --navy: #211f72;
+      --navy-dark: #17164f;
+      --orange: #f15a24;
+      --ink: #20212a;
+      --muted: #626675;
+      --line: #e4e6eb;
+      --surface: #ffffff;
+      --soft: #f5f6f8;
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--surface); font: 16px/1.6 Arial, Helvetica, sans-serif; }
+    a { color: inherit; }
+    img { max-width: 100%; }
+    .container { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .utility { background: var(--navy-dark); color: #fff; font-size: .82rem; }
+    .utility-inner { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; }
+    .site-header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); }
+    .nav-wrap { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; flex: 0 0 auto; }
+    .brand img { display: block; width: 76px; height: 76px; object-fit: contain; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .main-nav a { padding: 12px 13px; text-decoration: none; text-decoration-color: rgba(33,31,114,.38); text-decoration-thickness: 1.5px; text-underline-offset: 5px; text-decoration-skip-ink: auto; font-size: 1.05rem; font-weight: 600; color: #343642; }
+    .main-nav a:hover, .main-nav a:focus-visible { color: var(--orange); text-decoration: underline; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .language-switch { display: inline-flex; align-items: center; }
+    .language-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 68px; min-height: 40px; padding: 7px 10px; border: 1px solid var(--navy); border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+    .language-toggle:hover { border-color: var(--navy-dark); background: var(--navy-dark); color: #fff; }
+    .language-toggle:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+    .language-toggle svg { display: block; width: 20px; height: 20px; flex: 0 0 20px; }
+    .cart-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--navy); cursor: pointer; }
+    .cart-toggle:hover { border-color: var(--navy); background: var(--soft); }
+    .cart-toggle svg { width: 21px; height: 21px; }
+    .cart-count { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: var(--orange); color: #fff; font-size: .68rem; font-weight: 800; line-height: 16px; text-align: center; }
+    .button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 11px 20px; border: 2px solid transparent; border-radius: 3px; background: var(--orange); color: #fff; text-decoration: none; font-weight: 700; transition: background .2s ease, transform .2s ease; }
+    .button:hover { background: #d94917; transform: translateY(-1px); }
+    .button-outline { background: transparent; border-color: rgba(255,255,255,.72); color: #fff; }
+    .button-outline:hover { background: #fff; color: var(--navy); }
+    .menu-toggle { display: none; min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: #fff; color: var(--navy); font-size: 1.3rem; }
+    .hero { position: relative; display: flex; align-items: center; min-height: clamp(560px, 76svh, 780px); color: #fff; isolation: isolate; overflow: hidden; background: #10192b; }
+    .hero-media { position: absolute; z-index: -2; inset: 0; overflow: hidden; }
+    .hero-media .hero-image { position: absolute; inset: 0; display: block; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: center 50%; opacity: 0; transform: scale(1.06); transition: opacity 1.45s cubic-bezier(.22,.61,.36,1); will-change: opacity, transform; }
+    .hero-media .hero-image.is-active { opacity: 1; animation: hero-image-pan 3.8s ease-in-out both; }
+    .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(10,18,39,.92) 0%, rgba(10,18,39,.78) 46%, rgba(10,18,39,.30) 100%), linear-gradient(0deg, rgba(10,18,39,.28), transparent 52%); }
+    @keyframes hero-image-pan { from { transform: scale(1.06) translate3d(1%, 0, 0); } to { transform: scale(1.14) translate3d(-1.2%, -.8%, 0); } }
+    @media (prefers-reduced-motion: reduce) { .hero-media .hero-image { animation: none; transition: none; transform: none; } }
+    .hero-grid { width: min(var(--max), calc(100% - 48px)); min-height: inherit; display: flex; align-items: center; padding-top: 80px; padding-bottom: 80px; }
+    .hero-grid > div:first-child { width: 100%; max-width: 700px; }
+    .eyebrow { margin: 0 0 12px; color: var(--orange); font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .hero .eyebrow { color: #ffad8b; }
+    .hero .eyebrow::before { content: ""; display: inline-block; width: 26px; height: 2px; margin: 0 9px 3px 0; background: currentColor; }
+    h1, h2, h3 { margin-top: 0; line-height: 1.15; }
+    h1, h2 { font-family: Arial, Helvetica, sans-serif; letter-spacing: -.035em; }
+    h1 { max-width: 700px; margin-bottom: 14px; font-size: clamp(2rem, 3.55vw, 3.45rem); line-height: 1.12; }
+    .hero-copy { max-width: 590px; margin: 0 0 25px; color: #e6e7f4; font-size: .99rem; line-height: 1.62; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+    .hero-actions .button { min-height: 43px; padding: 9px 17px; font-size: .9rem; }
+    .hero-message { transition: opacity .35s ease, transform .35s ease; }
+    .hero-message.is-changing { opacity: 0; transform: translateY(8px); }
+    .hero-controls { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+    .hero-control { width: 27px; height: 4px; padding: 0; border: 0; border-radius: 4px; background: rgba(255,255,255,.42); cursor: pointer; transition: width .25s ease, background .25s ease; }
+    .hero-control[aria-pressed="true"] { width: 42px; background: var(--orange); }
+    .hero-control:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .hero-message, .hero-control { transition: none; } }
+    .trust-strip { border-bottom: 1px solid var(--line); }
+    .trust-inner { position: relative; display: flex; align-items: center; padding: 22px 0; }
+    .trust-marquee { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+    .trust-track { display: flex; width: max-content; animation: trust-scroll 36s linear infinite; }
+    .trust-group { display: flex; flex: 0 0 auto; align-items: center; gap: 40px; padding-right: 40px; }
+    .trust-item { display: flex; flex: 0 0 auto; align-items: center; gap: 11px; color: var(--muted); font-size: .94rem; white-space: nowrap; }
+    .trust-item strong { color: var(--navy); }
+    @keyframes trust-scroll { to { transform: translateX(-50%); } }
+    .trust-strip.is-paused .trust-track { animation-play-state: paused; }
+    .trust-toggle { position: absolute; z-index: 2; top: 50%; right: 8px; display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid #a9c7da; border-radius: 11px; background: linear-gradient(180deg, #d9efff 0%, #7fafd0 48%, #39779e 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,.8), 0 2px 5px rgba(20,54,77,.2); color: #fff; cursor: pointer; transform: translateY(-50%); transition: filter .2s ease, transform .2s ease; }
+    .trust-toggle:hover, .trust-toggle:focus-visible { filter: brightness(1.08); transform: translateY(calc(-50% - 1px)); }
+    .trust-toggle:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+    .trust-toggle svg { display: block; width: 19px; height: 19px; fill: currentColor; }
+    .trust-toggle .icon-play { display: none; }
+    .trust-strip.is-paused .trust-toggle .icon-pause { display: none; }
+    .trust-strip.is-paused .trust-toggle .icon-play { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      .trust-inner { flex-wrap: wrap; }
+      .trust-marquee { flex: 1 1 100%; overflow: visible; }
+      .trust-track { width: 100%; animation: none; }
+      .trust-group { flex: 1 1 100%; flex-wrap: wrap; gap: 14px 28px; padding: 0; }
+      .trust-group[aria-hidden="true"] { display: none; }
+      .trust-item { flex: 1 1 280px; white-space: normal; }
+      .trust-toggle { display: none; }
+    }
+    .dot { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; background: var(--orange); }
+    section { scroll-margin-top: 100px; }
+    .section { padding: 78px 0; }
+    .section-soft { background: var(--soft); }
+    .section-heading { max-width: 760px; margin-bottom: 34px; }
+    .section-heading h2 { margin-bottom: 14px; color: var(--navy); font-size: clamp(2rem, 3.3vw, 3rem); }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .product-heading { max-width: 820px; margin: 0 auto 34px; display: block; text-align: center; }
+    .product-heading .eyebrow { margin-bottom: 14px; color: var(--navy); font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1.1; letter-spacing: -.025em; text-transform: none; }
+    .product-heading h2 { max-width: none; margin: 0 0 12px; font-size: clamp(2.1rem, 3.5vw, 3rem); line-height: 1.1; }
+    .product-heading-copy { max-width: 720px; margin: 0 auto; }
+    .product-heading-copy p { font-size: 1.02rem; line-height: 1.65; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; }
+    .about-photo { position: relative; width: 100%; max-width: 550px; aspect-ratio: 4 / 3; justify-self: end; padding: 10px; overflow: visible; border: 2px solid var(--navy); border-radius: 10px; background: #fff; box-shadow: 0 14px 34px rgba(33, 31, 114, .18), 0 0 20px rgba(33, 31, 114, .12); }
+    .about-photo img { display: block; width: 100%; height: 100%; border-radius: 5px; object-fit: cover; object-position: center; }
+    .split-copy p { color: var(--muted); }
+    .split-copy h2 { color: var(--navy); font-size: clamp(2rem, 3.2vw, 2.8rem); }
+    #about .split-copy .eyebrow { margin-bottom: 14px; color: var(--navy); font-size: clamp(1.9rem, 3vw, 2.35rem); letter-spacing: -.025em; text-transform: none; }
+    #about .split-copy h2 { max-width: 560px; margin-bottom: 17px; font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.25; }
+    #about .split-copy > p:not(.eyebrow) { margin-bottom: 14px; font-size: .92rem; line-height: 1.65; }
+    .text-link { display: inline-flex; margin-top: 12px; color: var(--navy); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .solutions-heading { max-width: none; display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 30px; }
+    .solutions-heading .section-heading-copy { max-width: 760px; }
+    .solutions-heading .eyebrow { margin-bottom: 14px; color: var(--navy); font-size: clamp(1.9rem, 3vw, 2.35rem); letter-spacing: -.025em; text-transform: none; }
+    .solutions-heading h2 { margin: 0 0 12px; color: var(--navy); font-size: clamp(2rem, 3.3vw, 3rem); }
+    .solutions-heading p { margin: 0; color: var(--muted); font-size: 1.02rem; }
+    .solutions-link { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 10px 0; color: var(--navy); font-weight: 750; text-decoration: none; border-bottom: 2px solid var(--orange); }
+    .solutions-link span { color: var(--orange); font-size: 1.2rem; transition: transform .18s ease; }
+    .solutions-link:hover span { transform: translateX(4px); }
+    .service-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .service-feature { position: relative; display: flex; min-height: 405px; overflow: hidden; border: 1px solid rgba(33,31,114,.22); border-radius: 14px; isolation: isolate; background: var(--navy-dark); box-shadow: 0 14px 34px rgba(23,27,68,.1); color: #fff; }
+    .service-photo { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s ease; }
+    .service-feature::after { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(180deg, rgba(8,13,29,.18) 0%, rgba(8,13,29,.16) 34%, rgba(8,13,29,.9) 100%); }
+    .service-feature:hover .service-photo { transform: scale(1.055); }
+    .service-feature-content { display: flex; width: 100%; flex-direction: column; padding: 23px; }
+    .service-feature-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .service-feature-icon { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.4); border-radius: 15px; background: rgba(255,255,255,.12); color: #fff; backdrop-filter: blur(8px); }
+    .service-feature-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .service-feature-number { padding-top: 9px; color: rgba(255,255,255,.82); font-size: .8rem; font-weight: 700; letter-spacing: .16em; }
+    .service-feature-copy { margin-top: auto; }
+    .service-feature-copy p, .service-feature-link { opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .25s ease; }
+    .service-feature:hover .service-feature-copy p, .service-feature:hover .service-feature-link, .service-feature:focus-within .service-feature-copy p, .service-feature:focus-within .service-feature-link { opacity: 1; transform: translateY(0); }
+    .service-feature-copy h3 { max-width: 300px; margin: 0 0 10px; color: #fff; font-size: clamp(1.35rem, 1.9vw, 1.7rem); line-height: 1.18; text-wrap: balance; }
+    .service-feature-copy p { max-width: 330px; margin: 0 0 20px; color: rgba(255,255,255,.88); font-size: .92rem; line-height: 1.6; }
+    .service-feature-link { display: inline-flex; align-items: center; gap: 12px; color: #fff; font-size: .92rem; font-weight: 700; text-decoration: none; }
+    .service-feature-link span { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; color: #fff; font-size: 1.15rem; transition: background .2s ease, color .2s ease, transform .2s ease; }
+    .service-feature-link:hover span { transform: translate(2px,-2px); border-color: #fff; background: #fff; color: var(--navy); }
+    .service-feature:focus-within { outline: 3px solid #ffad8b; outline-offset: 3px; }
+    .service-feature-scaffolding .service-photo { object-position: center 12%; }
+    .service-feature-welding .service-photo { object-position: center 54%; }
+    @media (prefers-reduced-motion: reduce) { .service-photo, .service-feature-copy p, .service-feature-link, .service-feature-link span { transition: none; } }
+    .featured-product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .featured-product { position: relative; display: flex; min-width: 0; min-height: 350px; overflow: hidden; border: 1px solid rgba(33,31,114,.22); border-radius: 14px; isolation: isolate; background: var(--navy-dark); box-shadow: 0 14px 34px rgba(23,27,68,.1); transition: transform .2s ease, box-shadow .2s ease; }
+    .featured-product:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(23,27,68,.11); }
+    .featured-product::after { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(180deg, rgba(8,13,29,.04) 0%, rgba(8,13,29,.12) 38%, rgba(8,13,29,.9) 100%); }
+    .featured-product-image { position: absolute; z-index: -2; inset: 0; display: block; height: auto; padding: 0; background: var(--navy-dark); }
+    .featured-product-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .55s ease; }
+    .featured-product:hover .featured-product-image img { transform: scale(1.055); }
+    .featured-product h3 { position: relative; z-index: 0; align-self: flex-end; margin: auto 0 0; padding: 22px; color: #fff; font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.2; text-wrap: balance; }
+    @media (prefers-reduced-motion: reduce) { .featured-product, .featured-product-image img { transition: none; } }
+    .see-more-wrap { display: flex; justify-content: center; margin: 4px 0 28px; }
+    .see-more { min-height: 46px; display: inline-flex; align-items: center; gap: 18px; padding: 10px 18px; border: 1px solid var(--navy); border-radius: 4px; background: #fff; color: var(--navy); font: inherit; font-size: .92rem; font-weight: 750; cursor: pointer; transition: background .2s ease, color .2s ease; }
+    .see-more:hover { background: var(--navy); color: #fff; }
+    .see-more-mark { color: var(--orange); font-size: 1.2rem; line-height: 1; }
+    .category-grid[hidden] { display: none; }
+    .category-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .category-card { display: flex; flex-direction: column; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+    .category { min-height: 104px; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px; text-decoration: none; font-weight: 700; color: var(--navy); }
+    .category span:last-child { color: var(--orange); font-size: 1.3rem; }
+    .category:hover { background: var(--soft); }
+    .category-add { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 9px 16px; border: 0; border-top: 1px solid var(--line); background: #fff; color: var(--navy); font: inherit; font-size: .83rem; font-weight: 700; text-align: left; cursor: pointer; }
+    .category-add:hover, .category-add[aria-pressed="true"] { background: var(--soft); color: var(--orange); }
+    .category-add-mark { color: var(--orange); font-size: 1.15rem; line-height: 1; }
+    .quote-cart { position: fixed; inset: 0 0 0 auto; width: min(450px, 100%); height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #fff; color: var(--ink); box-shadow: -18px 0 48px rgba(15,20,35,.18); }
+    .quote-cart[open] { display: flex; flex-direction: column; }
+    .quote-cart::backdrop { background: rgba(12,18,36,.55); }
+    .cart-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 26px 26px 20px; border-bottom: 1px solid var(--line); }
+    .cart-panel-header .eyebrow { margin-bottom: 7px; }
+    .cart-panel-header h2 { margin: 0; color: var(--navy); font-size: 1.65rem; }
+    .cart-close { width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.3rem; cursor: pointer; }
+    .cart-panel-body { flex: 1; overflow-y: auto; padding: 22px 26px; }
+    .cart-intro { margin: 0 0 22px; color: var(--muted); }
+    .cart-items { display: grid; gap: 10px; }
+    .cart-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 15px; border: 1px solid var(--line); }
+    .cart-item-name { margin: 0; color: var(--navy); font-size: .96rem; font-weight: 700; }
+    .cart-remove { flex: 0 0 auto; padding: 4px 0; border: 0; background: transparent; color: #9a3412; font: inherit; font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .cart-empty { padding: 20px; border: 1px dashed #c8ccd5; color: var(--muted); text-align: center; }
+    .cart-panel-footer { padding: 20px 26px 26px; border-top: 1px solid var(--line); background: #fff; }
+    .cart-panel-footer label { display: block; margin-bottom: 7px; color: var(--ink); font-size: .88rem; font-weight: 700; }
+    .cart-panel-footer textarea { display: block; width: 100%; min-height: 90px; padding: 11px; border: 1px solid #cfd2da; border-radius: 2px; background: #fff; font: inherit; font-size: .9rem; resize: vertical; }
+    .cart-clear { display: block; margin: 12px 0 4px auto; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .84rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .cart-clear:disabled { opacity: .45; cursor: default; }
+    .cart-request { display: flex; width: 100%; margin-top: 14px; }
+
+    #contact { background: var(--soft); }
+    .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; padding: clamp(24px, 4vw, 46px); border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: 10px; background: #fff; box-shadow: 0 18px 42px rgba(23,27,68,.08); }
+    #contact .contact-grid { width: min(1360px, calc(100% - 48px)); max-width: none; margin-inline: auto; gap: clamp(52px, 6vw, 80px); padding: clamp(36px, 5vw, 64px); }
+    #contact .section-heading .eyebrow { margin-bottom: 12px; color: var(--navy); font-size: clamp(2rem, 3vw, 2.35rem); letter-spacing: -.025em; text-transform: none; }
+    #contact .section-heading h2 { margin-bottom: 12px; font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.25; }
+    .contact-details { color: var(--muted); }
+    .contact-details a { color: var(--navy); font-weight: 700; }
+    .contact-details .whatsapp-button { display: inline-flex; align-items: center; gap: 10px; margin-top: 2px; padding: 10px 15px 10px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: var(--orange); box-shadow: 0 8px 18px rgba(241,90,36,.22); color: #fff; text-decoration: none; transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+    .contact-details .whatsapp-button:hover { transform: translateY(-2px); background: #d94917; box-shadow: 0 11px 22px rgba(241,90,36,.28); color: #fff; }
+    .whatsapp-button svg { width: 25px; height: 25px; flex: 0 0 25px; }
+    .whatsapp-label { color: #fff; font-size: .9rem; font-weight: 750; white-space: nowrap; }
+    .email-button { display: inline-flex; align-items: center; gap: 9px; margin-top: 8px; padding: 10px 14px; border-radius: 999px; background: var(--navy); color: #fff !important; font-size: .9rem; font-weight: 750; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+    .email-button:hover { transform: translateY(-2px); background: var(--navy-dark); color: #fff !important; }
+    .email-button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+    .email-button svg { width: 20px; height: 20px; flex: 0 0 20px; }
+    .footer-links .email-button { display: inline-flex; }
+
+    @media (max-width: 420px) { .contact-details .whatsapp-button { gap: 8px; padding: 9px 11px; } }
+    .enquiry-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+    .enquiry-form label { display: block; margin-bottom: 8px; color: var(--navy); font-size: 1.05rem; font-weight: 750; letter-spacing: .015em; }
+    .enquiry-form input, .enquiry-form textarea, .enquiry-form select { width: 100%; min-height: 52px; padding: 14px 16px; border: 1px solid #d4d8e3; border-radius: 6px; background: #f8f9fc; color: var(--ink); font: inherit; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .enquiry-form input::placeholder, .enquiry-form textarea::placeholder { color: #858a99; }
+    .enquiry-form input:focus, .enquiry-form textarea:focus, .enquiry-form select:focus { border-color: var(--orange); outline: none; background: #fff; box-shadow: 0 0 0 3px rgba(241,90,36,.14); }
+    .enquiry-form textarea { min-height: 140px; resize: vertical; }
+    .field-wide { grid-column: 1 / -1; }
+    .site-footer { padding: 48px 0 22px; background: var(--navy); color: #fff; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 34px; }
+    .footer-brand-name { display: inline-block; color: var(--orange) !important; font-size: 1.8rem !important; font-weight: 800; letter-spacing: .07em; line-height: 1; text-decoration: none; }
+    .footer-tagline { max-width: 290px; margin: 12px 0 0; color: rgba(255,255,255,.82); font-size: .91rem; }
+    .site-footer h3 { margin: 8px 0 14px; color: #fff; font-size: 1rem; }
+    .site-footer p, .site-footer a { color: rgba(255,255,255,.82); font-size: .91rem; }
+    .footer-links { display: grid; gap: 8px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    .legal { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.24); color: rgba(255,255,255,.72); font-size: .82rem; }
+    :focus-visible { outline: 3px solid #ff9a75; outline-offset: 3px; }
+    @media (max-width: 980px) {
+      .main-nav { gap: 0; }
+      .main-nav a { padding-inline: 8px; font-size: .95rem; }
+      .service-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .featured-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .solutions-heading { align-items: flex-start; flex-direction: column; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-grid { padding-top: 64px; padding-bottom: 64px; }
+    }
+    @media (max-width: 720px) {
+      .container { width: min(var(--max), calc(100% - 32px)); }
+      .utility-inner { justify-content: center; text-align: center; }
+      .utility-inner span:last-child { display: none; }
+      .nav-wrap { min-height: 70px; }
+      .brand img { width: 62px; height: 62px; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .cart-toggle { width: 42px; height: 42px; }
+      .nav-actions .button { display: none; }
+      .main-nav { display: none; position: absolute; top: 70px; left: 0; right: 0; padding: 12px 16px 18px; border-bottom: 1px solid var(--line); background: #fff; box-shadow: 0 14px 20px rgba(0,0,0,.08); }
+      .main-nav.open { display: grid; }
+      .main-nav a { padding: 12px; font-size: 1rem; }
+      .split, .contact-grid { grid-template-columns: 1fr; }
+      .contact-grid { gap: 30px; padding: 22px; }
+      #contact .contact-grid { width: calc(100% - 32px); gap: 30px; padding: 22px; }
+      .hero-grid { width: min(var(--max), calc(100% - 32px)); min-height: clamp(500px, 78svh, 680px); padding-top: 64px; padding-bottom: 64px; }
+      .hero-media img { width: 100%; object-position: center 50%; }
+      .about-photo { max-width: 560px; justify-self: center; }
+      .trust-inner { gap: 12px; padding: 18px 0; }
+      .section { padding: 58px 0; }
+      .category-grid, .service-feature-grid { grid-template-columns: 1fr; }
+      .featured-product { min-height: 290px; }
+      .featured-product h3 { padding: 18px; font-size: 1.2rem; }
+      .category { min-height: 100px; padding: 16px; }
+      .category-add { padding-inline: 12px; }
+      .cart-panel-header { padding: 22px 20px 17px; }
+      .cart-panel-body { padding: 18px 20px; }
+      .cart-panel-footer { padding: 17px 20px 22px; }
+      .enquiry-form { grid-template-columns: 1fr; }
+      .field-wide { grid-column: auto; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px 18px; }
+    }
+    @media (max-width: 420px) {
+      .category-grid, .footer-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility"><div class="container utility-inner"><span>Industrial services and supplies</span><span>Douala, Cameroon · Construction · Manufacturing · Maritime · Offshore</span></div></div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="IES home"><img src="{% static 'core/images/ies-logo.png' %}" alt="IES logo"></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="#services">Services</a>
+        <a href="#products">Products</a>
+        <a href="#about">About IES</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions"><a class="button" href="#contact">Request a quote</a><button class="cart-toggle" id="cart-open" type="button" aria-label="Open quote cart" aria-controls="quote-cart" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.3 2.3c-.63.63-.18 1.7.71 1.7H17"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span class="cart-count" id="cart-count" aria-live="polite">0</span></button><div class="language-switch"><button class="language-toggle" id="language-toggle" type="button" data-language-toggle data-next-language="fr" aria-label="Current language: English. Switch to French." title="Switch language to French" aria-pressed="false"><span data-current-language>FR</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c-2.7 2.7-4 5.8-4 9.2s1.3 6.5 4 9.2m0-18.4c2.7 2.7 4 5.8 4 9.2s-1.3 6.5-4 9.2"/></svg></button></div><button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation">☰</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-media" id="hero-background" aria-hidden="true">
+        <img class="hero-image is-active" data-hero-background src="{% static 'core/images/hero-carousel/ies-hero-engineer.png' %}" alt="" fetchpriority="high">
+        <img class="hero-image" data-hero-background src="{% static 'core/images/hero-carousel/ies-hero-pipework.jpg' %}" alt="" loading="eager">
+      </div>
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-message" id="hero-message" aria-live="off">
+            <p class="eyebrow" id="hero-eyebrow">Supporting industry across Cameroon</p>
+            <h1 id="hero-title">Dependable supply. Expert field support.</h1>
+            <p class="hero-copy" id="hero-copy">Industrial products and specialist on-site services for construction, manufacturing, maritime, and offshore operations.</p>
+          </div>
+          <div class="hero-actions"><a class="button" href="#services">Explore services</a><a class="button button-outline" href="#products">View product categories</a></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip"><div class="trust-inner">
+      <div class="trust-marquee" id="trust-strip-content">
+        <div class="trust-track">
+          <div class="trust-group">
+            <div class="trust-item"><span class="dot"></span><span><strong>40+ certified technicians</strong> across disciplines</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Quality, health, safety, and environmental responsibility</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Onshore, maritime, and offshore project support</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Industrial products and specialist site services</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Support for construction, manufacturing, maritime, and offshore projects</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Scaffolding and rope access for work at height</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Welding, fabrication, and piping support</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Surface preparation and protective coating services</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Technical advisory for industrial projects</span></div>
+          </div>
+          <div class="trust-group" aria-hidden="true">
+            <div class="trust-item"><span class="dot"></span><span><strong>40+ certified technicians</strong> across disciplines</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Quality, health, safety, and environmental responsibility</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Onshore, maritime, and offshore project support</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Industrial products and specialist site services</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Support for construction, manufacturing, maritime, and offshore projects</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Scaffolding and rope access for work at height</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Welding, fabrication, and piping support</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Surface preparation and protective coating services</span></div>
+            <div class="trust-item"><span class="dot"></span><span>Technical advisory for industrial projects</span></div>
+          </div>
+        </div>
+      </div>
+      <button class="trust-toggle" id="trust-toggle" type="button" aria-label="Pause the ticker" title="Pause the ticker" aria-controls="trust-strip-content" aria-pressed="false">
+        <svg class="icon-pause" aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/></svg>
+        <svg class="icon-play" aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3.5v13L16 10z"/></svg>
+      </button>
+    </div></div>
+
+    <section class="section" id="about"><div class="container split">
+      <div class="split-copy">
+        <p class="eyebrow">About IES</p>
+        <h2>A reliable partner for industrial products and services.</h2>
+        <p>IES partners with customers to source high-quality industrial products and deliver specialist technical services. Our expertise goes beyond supplying equipment: we provide specialised solutions in corrosion control, rope access, metal construction, welding, thermal insulation, industrial flooring, and scaffolding.</p>
+        <p>Supported by experienced industry professionals and strategic partnerships with manufacturers, IES works to provide reliable, efficient solutions tailored to customer requirements.</p>
+        <a class="text-link" href="#contact">Talk with the IES team <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="about-photo"><img src="{% static 'core/images/ies-team-partners.png' %}" alt="IES staff and partners at a meeting"></div>
+    </div></section>
+
+    <section class="section section-soft" id="services"><div class="container">
+      <div class="section-heading solutions-heading"><div class="section-heading-copy"><p class="eyebrow">What we do</p><h2>Explore Solutions for Your Needs</h2><p>From specialist site services to industrial systems, discover how IES supports demanding work across Cameroon.</p></div><a class="solutions-link" href="#contact">Discuss a solution <span aria-hidden="true">→</span></a></div>
+      <div class="service-feature-grid">
+        <article class="service-feature service-feature-coatings">
+          <img class="service-photo" src="{% static 'core/images/ies-protective-coatings.avif' %}" alt="Industrial surface prepared for protective coating" loading="lazy">
+          <div class="service-feature-content"><div class="service-feature-top"><span class="service-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m5 25 13-13 5 5L10 28H5zM16 14l5-5 5 5-5 5M20 7l2-2 6 6-2 2M6 20l5 5"/></svg></span><span class="service-feature-number">01</span></div><div class="service-feature-copy"><h3>Protective coatings</h3><p>Surface preparation and corrosion protection to extend asset life.</p><a class="service-feature-link" href="#contact">View service <span aria-hidden="true">↗</span></a></div></div>
+        </article>
+        <article class="service-feature service-feature-scaffolding">
+          <img class="service-photo" src="{% static 'core/images/ies-scaffolding-service.jpeg' %}" alt="Industrial scaffolding surrounding a large structure" loading="lazy">
+          <div class="service-feature-content"><div class="service-feature-top"><span class="service-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 27h22M8 27V8h16v19M8 13h16M8 19h16M12 8V5h8v3M12 13v6m8-6v6M12 19v8m8-8v8M5 8h22"/></svg></span><span class="service-feature-number">02</span></div><div class="service-feature-copy"><h3>Scaffolding</h3><p>Access systems designed for safe, reliable work at height.</p><a class="service-feature-link" href="#contact">View service <span aria-hidden="true">↗</span></a></div></div>
+        </article>
+        <article class="service-feature service-feature-welding">
+          <img class="service-photo" src="{% static 'core/images/ies-workshop-background.jpeg' %}" alt="Welder joining metal components in an industrial workshop" loading="lazy">
+          <div class="service-feature-content"><div class="service-feature-top"><span class="service-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25 25 5m-5 0h5v5M8 8l5 5m-8 3 5 5m10-8 4 4m-8 8 5 5M4 28h24"/></svg></span><span class="service-feature-number">03</span></div><div class="service-feature-copy"><h3>Metal construction &amp; welding</h3><p>Fabrication, piping, welding, and technical advisory.</p><a class="service-feature-link" href="#contact">View service <span aria-hidden="true">↗</span></a></div></div>
+        </article>
+      </div>
+    </div></section>
+
+    <section class="section" id="products"><div class="container">
+      <div class="section-heading product-heading">
+        <p class="eyebrow">Products &amp; supplies</p>
+        <h2>Featured products</h2>
+        <div class="product-heading-copy"><p>A selection of products from the IES retail range. Choose See more to browse all product categories.</p></div>
+      </div>
+      <div class="featured-product-grid">
+        <article class="featured-product"><div class="featured-product-image"><img src="{% static 'core/images/products/scaffolding-tubes.png' %}" alt="Scaffolding tubes" loading="lazy"></div><h3>Scaffolding tubes</h3></article>
+        <article class="featured-product"><div class="featured-product-image"><img src="{% static 'core/images/products/scaffolding-platform.png' %}" alt="Scaffolding platform" loading="lazy"></div><h3>Scaffolding platform</h3></article>
+        <article class="featured-product"><div class="featured-product-image"><img src="{% static 'core/images/products/cutting-disc.png' %}" alt="Industrial cutting disc" loading="lazy"></div><h3>Cutting disc</h3></article>
+        <article class="featured-product"><div class="featured-product-image"><img src="{% static 'core/images/products/welding-electrodes.png' %}" alt="Welding electrodes" loading="lazy"></div><h3>Welding electrodes</h3></article>
+        <article class="featured-product"><div class="featured-product-image"><img src="{% static 'core/images/products/safety-helmet.png' %}" alt="Safety helmet" loading="lazy"></div><h3>Safety helmet</h3></article>
+        <article class="featured-product"><div class="featured-product-image"><img src="{% static 'core/images/products/safety-harness.png' %}" alt="Safety harness" loading="lazy"></div><h3>Safety harness</h3></article>
+      </div>
+      <div class="see-more-wrap"><button class="see-more" id="product-more-toggle" type="button" aria-expanded="false" aria-controls="all-product-categories" aria-label="Toggle all product categories"><span class="see-more-label">See more</span><span class="see-more-mark" aria-hidden="true">＋</span></button></div>
+      <div class="category-grid" id="all-product-categories" hidden>
+        <article class="category-card"><a class="category" href="#contact"><span>Scaffolding tools &amp; consumables</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="scaffolding" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+        <article class="category-card"><a class="category" href="#contact"><span>Welding tools &amp; consumables</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="welding" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+        <article class="category-card"><a class="category" href="#contact"><span>Insulation materials</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="insulation" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+        <article class="category-card"><a class="category" href="#contact"><span>Blasting &amp; painting supplies</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="blasting" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+        <article class="category-card"><a class="category" href="#contact"><span>Personal protective equipment</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="ppe" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+        <article class="category-card"><a class="category" href="#contact"><span>Rope access equipment</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="rope-access" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+        <article class="category-card"><a class="category" href="#contact"><span>Fittings &amp; flanges</span><span aria-hidden="true">→</span></a><button class="category-add" type="button" data-add-to-cart="fittings" aria-pressed="false"><span>Add to cart</span><span class="category-add-mark" aria-hidden="true">+</span></button></article>
+      </div>
+    </div></section>
+
+    <section class="section" id="contact"><div class="container contact-grid">
+      <div><div class="section-heading"><p class="eyebrow">Contact</p><h2>Talk to the IES team.</h2><p>Send a project enquiry or ask about industrial product categories.</p></div><div class="contact-details"><p><strong>IES SARL</strong><br>Bonaberi, behind Ecobank<br>Douala, Cameroon</p><p><a class="whatsapp-button" href="https://wa.me/237675108922" target="_blank" rel="noopener noreferrer" aria-label="Chat with IES on WhatsApp"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M16.002 2.667c-7.363 0-13.333 5.97-13.333 13.333 0 2.354.61 4.565 1.677 6.483l-1.679 6.85 7.054-1.65a13.27 13.27 0 0 0 6.281 1.584h.006c7.362 0 13.333-5.97 13.333-13.333S23.364 2.667 16.002 2.667zm0 24.333h-.005a11.02 11.02 0 0 1-5.618-1.537l-.403-.24-4.184.978 1.117-4.08-.263-.419a10.97 10.97 0 0 1-1.683-5.702c0-6.085 4.95-11.035 11.04-11.035 2.95 0 5.72 1.15 7.804 3.235a10.96 10.96 0 0 1 3.23 7.8c-.001 6.085-4.95 11-11.035 11zm6.056-8.25c-.33-.165-1.958-.966-2.262-1.077-.303-.11-.523-.165-.743.165-.22.33-.853 1.077-1.046 1.297-.192.22-.385.248-.715.083-.33-.165-1.394-.514-2.655-1.64-.982-.875-1.645-1.956-1.837-2.286-.193-.33-.02-.508.144-.672.148-.148.33-.385.495-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.027-.578-.082-.165-.743-1.792-1.019-2.452-.268-.644-.54-.556-.743-.566l-.633-.011c-.22 0-.578.083-.88.413-.303.33-1.156 1.13-1.156 2.756 0 1.627 1.183 3.199 1.348 3.419.165.22 2.328 3.556 5.638 4.984.788.34 1.403.543 1.882.695.79.251 1.508.216 2.075.131.633-.095 1.958-.8 2.233-1.572.275-.77.275-1.434.193-1.572-.083-.137-.303-.22-.633-.385z"/></svg><span class="whatsapp-label">Chat on WhatsApp</span></a></p><p><a class="email-button" href="mailto:info@industrialessentialssupplier.com" aria-label="Email IES" title="Email IES"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="m4 7 12 10L28 7"/></svg><span>Email IES</span></a></p></div></div>
+      <form class="enquiry-form" id="contact-form">
+        <div><label for="name">Your Name / Organization *</label><input id="name" name="name" autocomplete="name" placeholder="Enter your name or organization" required></div>
+        <div><label for="email">Secure Corporate Email *</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@company.com" required></div>
+        <div><label for="company">Enterprise Name</label><input id="company" name="company" autocomplete="organization" placeholder="Enter your company name"></div>
+        <div><label for="interest">Service Requested</label><select id="interest" name="interest"><option value="" disabled selected>Choose service...</option><option>Essential Pack</option><option>Business Pack</option><option>Premium Pack</option><option>Custom Pack</option><option>Network Administration</option><option>Security Administration</option><option>Penetration Testing</option><option>Web Application Audit</option><option>Cloud Computing</option><option>Secure Hosting</option><option>Cybersecurity Consulting</option><option>Secure Web Development</option></select></div>
+        <div class="field-wide"><label for="message">Project details</label><textarea id="message" name="message" placeholder="Describe your project, requirements, or questions."></textarea></div>
+        <div class="field-wide"><button class="button" type="submit">Send enquiry</button></div>
+      </form>
+    </div></section>
+  </main>
+
+  <dialog class="quote-cart" id="quote-cart" aria-labelledby="quote-cart-title">
+    <div class="cart-panel-header"><div><p class="eyebrow">Quote builder</p><h2 id="quote-cart-title">Your quote cart</h2></div><button class="cart-close" id="cart-close" type="button" aria-label="Close cart">×</button></div>
+    <div class="cart-panel-body"><p class="cart-intro">Collect the product categories you need, add a note, then send the list to IES for pricing.</p><p class="cart-empty" id="cart-empty">Your cart is empty. Add product categories to build a quote request.</p><div class="cart-items" id="cart-items" aria-live="polite"></div></div>
+    <div class="cart-panel-footer"><label for="cart-notes">Project details (optional)</label><textarea id="cart-notes" placeholder="Tell us quantities, specifications, or delivery needs (optional)."></textarea><button class="cart-clear" id="cart-clear" type="button" disabled>Clear list</button><a class="button cart-request" id="cart-request" href="mailto:info@industrialessentialssupplier.com">Prepare a quote request</a></div>
+  </dialog>
+
+  <footer class="site-footer"><div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><a class="footer-brand-name" href="/" aria-label="IES home">IES</a><p class="footer-tagline">Industrial products and specialist services for construction, manufacturing, maritime, and offshore sectors.</p></div>
+      <div><h3>Services</h3><div class="footer-links"><a href="#services">Protective coatings</a><a href="#services">Scaffolding</a><a href="#services">Welding &amp; metal construction</a></div></div>
+      <div><h3>Explore IES</h3><div class="footer-links"><a href="#about">About IES</a><a href="#products">Products &amp; supplies</a><a href="#contact">Contact</a></div></div>
+      <div><h3>Contact</h3><div class="footer-links"><span>Bonaberi, Douala, Cameroon</span><a class="email-button" href="mailto:info@industrialessentialssupplier.com" aria-label="Email IES" title="Email IES"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="m4 7 12 10L28 7"/></svg><span>Email IES</span></a></div></div>
+    </div>
+    <div class="legal">© IES SARL. All rights reserved.</div>
+  </div></footer>
+
+  <script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const mainNav = document.getElementById('main-nav');
+    const trustStrip = document.querySelector('.trust-strip');
+    const trustToggle = document.getElementById('trust-toggle');
+    trustToggle.addEventListener('click', () => {
+      const isPaused = trustStrip.classList.toggle('is-paused');
+      trustToggle.setAttribute('aria-pressed', String(isPaused));
+      const label = isPaused ? 'Resume the ticker' : 'Pause the ticker';
+      trustToggle.setAttribute('aria-label', label);
+      trustToggle.setAttribute('title', label);
+    });
+    const productMoreToggle = document.getElementById('product-more-toggle');
+    const productCategories = document.getElementById('all-product-categories');
+    function updateProductMoreLabel() {
+      const isExpanded = productMoreToggle.getAttribute('aria-expanded') === 'true';
+      const isFrench = document.documentElement.lang === 'fr';
+      productMoreToggle.querySelector('.see-more-label').textContent = isExpanded
+        ? (isFrench ? 'Voir moins' : 'See less')
+        : (isFrench ? 'Voir plus' : 'See more');
+      productMoreToggle.querySelector('.see-more-mark').textContent = isExpanded ? '−' : '＋';
+    }
+    productMoreToggle.addEventListener('click', () => {
+      const isExpanded = productMoreToggle.getAttribute('aria-expanded') !== 'true';
+      productMoreToggle.setAttribute('aria-expanded', String(isExpanded));
+      productCategories.hidden = !isExpanded;
+      updateProductMoreLabel();
+    });
+    window.addEventListener('ies:language-change', updateProductMoreLabel);
+    const heroMessage = document.getElementById('hero-message');
+    const heroEyebrow = document.getElementById('hero-eyebrow');
+    const heroTitle = document.getElementById('hero-title');
+    const heroCopy = document.getElementById('hero-copy');
+    const heroControls = Array.from(document.querySelectorAll('[data-hero-message]'));
+    const heroSlides = [
+      { eyebrow: ['Supporting industry across Cameroon', 'Au service de l’industrie au Cameroun'], title: ['Dependable supply. Expert field support.', 'Fournitures fiables. Expertise de terrain.'], copy: ['Industrial products and specialist on-site services for construction, manufacturing, maritime, and offshore operations.', 'Des produits industriels et des services spécialisés sur site pour la construction, l’industrie, le maritime et l’offshore.'] },
+      { eyebrow: ['Your industrial partner in Cameroon', 'Votre partenaire industriel au Cameroun'], title: ['Your partner for industrial projects in Cameroon.', 'Votre partenaire pour les projets industriels au Cameroun.'], copy: ['Source the products you need and get specialist field support for construction, manufacturing, maritime, and offshore work.', 'Trouvez les produits qu’il vous faut et bénéficiez d’un accompagnement spécialisé sur site pour vos activités de construction, d’industrie, de maritime et d’offshore.'] },
+      { eyebrow: ['Industrial products and site services', 'Produits industriels et services sur site'], title: ['Equipment and expertise for demanding worksites.', 'Équipements et expertise pour les sites exigeants.'], copy: ['IES supplies industrial products and provides field services, from scaffolding and rope access to welding and protective coatings.', 'IES fournit des produits industriels et des services de terrain, de l’échafaudage et de l’accès sur corde à la soudure et aux revêtements de protection.'] },
+      { eyebrow: ['For projects across Cameroon', 'Pour vos projets au Cameroun'], title: ['Keeping industrial projects moving.', 'Faisons avancer vos projets industriels.'], copy: ['Get essential equipment, technical services, and on-site support for projects across Cameroon.', 'Accédez aux équipements essentiels, aux services techniques et à l’assistance sur site pour vos projets au Cameroun.'] }
+    ];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const heroBackgroundSlides = [
+      "{% static 'core/images/hero-carousel/ies-hero-engineer.png' %}",
+      "{% static 'core/images/hero-carousel/ies-hero-pipework.jpg' %}",
+      "{% static 'core/images/hero-carousel/ies-hero-welding.jpg' %}",
+      "{% static 'core/images/hero-carousel/ies-hero-grinding.jpg' %}",
+      "{% static 'core/images/hero-carousel/ies-hero-plant.png' %}",
+      "{% static 'core/images/hero-carousel/ies-hero-collage.jpg' %}"
+    ];
+    const heroBackgroundLayers = Array.from(document.querySelectorAll('[data-hero-background]'));
+    let activeHeroBackgroundLayer = 0;
+    let activeHeroBackgroundSlide = 0;
+    let heroBackgroundTimer;
+    function showNextHeroBackground() {
+      const incomingLayerIndex = 1 - activeHeroBackgroundLayer;
+      const incomingLayer = heroBackgroundLayers[incomingLayerIndex];
+      const outgoingLayer = heroBackgroundLayers[activeHeroBackgroundLayer];
+      const nextSlideIndex = (activeHeroBackgroundSlide + 1) % heroBackgroundSlides.length;
+      incomingLayer.classList.remove('is-active');
+      const activateIncomingLayer = () => window.requestAnimationFrame(() => {
+        incomingLayer.classList.add('is-active');
+        outgoingLayer.classList.remove('is-active');
+        activeHeroBackgroundLayer = incomingLayerIndex;
+        activeHeroBackgroundSlide = nextSlideIndex;
+      });
+      incomingLayer.addEventListener('load', activateIncomingLayer, { once: true });
+      incomingLayer.src = heroBackgroundSlides[nextSlideIndex];
+      if (incomingLayer.complete && incomingLayer.naturalWidth) activateIncomingLayer();
+    }
+    function startHeroBackgroundRotation() {
+      window.clearInterval(heroBackgroundTimer);
+      if (!reducedMotion && !document.hidden) heroBackgroundTimer = window.setInterval(showNextHeroBackground, 3800);
+    }
+    document.addEventListener('visibilitychange', startHeroBackgroundRotation);
+    startHeroBackgroundRotation();
+    let activeHeroSlide = 0;
+    let heroTimer;
+    let heroTransition;
+    function showHeroSlide(index, animate = true) {
+      activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
+      const languageIndex = document.documentElement.lang === 'fr' ? 1 : 0;
+      const slide = heroSlides[activeHeroSlide];
+      window.clearTimeout(heroTransition);
+      if (animate && !reducedMotion) heroMessage.classList.add('is-changing');
+      heroTransition = window.setTimeout(() => {
+        heroEyebrow.textContent = slide.eyebrow[languageIndex];
+        heroTitle.textContent = slide.title[languageIndex];
+        heroCopy.textContent = slide.copy[languageIndex];
+        heroMessage.classList.remove('is-changing');
+      }, animate && !reducedMotion ? 220 : 0);
+      heroControls.forEach((button, buttonIndex) => button.setAttribute('aria-pressed', String(buttonIndex === activeHeroSlide)));
+    }
+    function stopHeroRotation() { window.clearInterval(heroTimer); }
+    function startHeroRotation() {
+      stopHeroRotation();
+      if (!reducedMotion && !document.hidden) heroTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 7200);
+    }
+    heroControls.forEach(button => button.addEventListener('click', () => {
+      showHeroSlide(Number(button.dataset.heroMessage));
+      startHeroRotation();
+    }));
+    const heroSection = document.getElementById('home');
+    heroSection.addEventListener('pointerenter', stopHeroRotation);
+    heroSection.addEventListener('pointerleave', startHeroRotation);
+    heroSection.addEventListener('focusin', stopHeroRotation);
+    heroSection.addEventListener('focusout', event => {
+      if (!heroSection.contains(event.relatedTarget)) startHeroRotation();
+    });
+    document.addEventListener('visibilitychange', startHeroRotation);
+    window.addEventListener('ies:language-change', () => showHeroSlide(activeHeroSlide, false));
+    startHeroRotation();
+    menuToggle.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      const isFrench = document.documentElement.lang === 'fr';
+      menuToggle.setAttribute('aria-label', isOpen
+        ? (isFrench ? 'Fermer la navigation' : 'Close navigation')
+        : (isFrench ? 'Ouvrir la navigation' : 'Open navigation'));
+      menuToggle.textContent = isOpen ? '×' : '☰';
+    });
+    mainNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      mainNav.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation');
+      menuToggle.textContent = '☰';
+    }));
+    document.getElementById('contact-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const isFrench = document.documentElement.lang === 'fr';
+      const labels = isFrench
+        ? { name: 'Nom', company: 'Entreprise', email: 'E-mail', interest: 'Type de service', message: 'Détails du projet' }
+        : { name: 'Name', company: 'Company', email: 'Email', interest: 'Service requested', message: 'Project details' };
+      const body = Array.from(form.entries()).map(([key, value]) => `${labels[key] || key}: ${value}`).join('\n');
+      const subject = encodeURIComponent(isFrench ? 'Demande de renseignements pour IES' : 'Website enquiry for IES');
+      window.location.href = `mailto:info@industrialessentialssupplier.com?subject=${subject}&body=${encodeURIComponent(body)}`;
+    });
+  </script>
+  <script src="{% static 'core/js/language-switcher.js' %}" defer></script>
+  <script src="{% static 'core/js/quote-cart.js' %}" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

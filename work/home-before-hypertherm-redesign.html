@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>IES — Industrial Essentials Supplier</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#170f61",
+            "primary-light": "#2d2976",
+            secondary: "#ac3400",
+            accent: "#fe642c",
+            surface: "#fcf8f8",
+            "surface-2": "#f6f3f2",
+            "surface-3": "#ebe7e7",
+            ink: "#1c1b1b",
+            muted: "#474551",
+            line: "#e5e2e1",
+          },
+          fontFamily: {
+            display: ["Space Grotesk", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    * { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    ::-webkit-scrollbar { display: none; }
+    body { overscroll-behavior: none; }
+
+    .logo-img { height: 68px; width: auto; object-fit: contain; }
+
+    /* ---- Nav ---- */
+    .nav-link {
+      position: relative;
+      padding: 0.5rem 0.85rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #474551;
+      transition: color 0.25s ease;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0.85rem;
+      right: 0.85rem;
+      bottom: 0.15rem;
+      height: 2px;
+      background: #fe642c;
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover { color: #170f61; }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-link.active { color: #170f61; font-weight: 600; }
+    .nav-link.active::after { transform: scaleX(1); }
+
+    /* ---- Cards ---- */
+    .card-hover {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.4s ease,
+                  border-color 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px -16px rgba(23, 15, 97, 0.18);
+      border-color: rgba(254, 100, 44, 0.4);
+    }
+
+    /* ---- Buttons ---- */
+    .btn-primary {
+      background: #fe642c;
+      color: #fff;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-primary:hover {
+      background: #ac3400;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -8px rgba(254, 100, 44, 0.55);
+    }
+    .btn-ghost {
+      transition: all 0.3s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* ---- Inputs ---- */
+    .field {
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .field:focus {
+      border-color: #fe642c;
+      box-shadow: 0 0 0 4px rgba(254, 100, 44, 0.12);
+      outline: none;
+      background: #fff;
+    }
+
+    /* ---- Reveal on scroll ---- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* ---- Floating hero image ---- */
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .floaty { animation: floaty 6s ease-in-out infinite; }
+
+    /* ---- Gallery hover zoom ---- */
+    .gallery-item img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-item:hover img { transform: scale(1.08); }
+
+    /* ---- Mobile menu ---- */
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mobile-menu.open { max-height: 500px; }
+  </style>
+</head>
+
+<body class="bg-surface font-body text-ink antialiased">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl border-b border-line/60">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10 h-24 flex items-center justify-between gap-6">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 shrink-0 group">
+        <img src="{% static 'core/images/ies-logo.png' %}" alt="IES logo"
+             class="logo-img transition-transform duration-500 group-hover:scale-105" />
+        <div class="hidden sm:flex flex-col leading-tight">
+          <span class="font-display font-bold text-lg text-primary tracking-tight">IES</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-muted font-medium">Industrial Essentials</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav (SIMPLIFIED) -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <a href="#home"     class="nav-link active">Home</a>
+        <a href="#about"    class="nav-link">About Us</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#products" class="nav-link">Products</a>
+        <a href="#gallery"  class="nav-link">Gallery</a>
+        <a href="#contact"  class="nav-link">Contact</a>
+      </nav>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex flex-col text-right leading-tight">
+          <span class="text-[10px] uppercase tracking-[0.18em] text-accent font-bold">Hotline 24/7</span>
+          <a href="tel:18004377761" class="font-display font-bold text-sm text-primary hover:text-accent transition-colors">1-800-IES-PRO1</a>
+        </div>
+        <a href="#contact"
+           class="hidden sm:inline-flex btn-primary h-11 px-5 rounded-full font-semibold text-sm items-center gap-2">
+          <span>Request Quote</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+        <!-- Mobile toggle -->
+        <button id="menu-toggle" class="lg:hidden w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center"
+                aria-label="Toggle menu">
+          <span class="material-symbols-outlined" id="menu-icon">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="mobile-menu lg:hidden bg-surface border-t border-line">
+      <nav class="flex flex-col px-5 py-4 gap-1">
+        <a href="#home"     class="py-3 px-3 rounded-lg font-medium text-ink hover:bg-surface-2">Home</a>
+        <a href="#about"    class="py-3 px-3 rounded-lg font-medium text-ink hover:bg-surface-2">About Us</a>
+        <a href="#services" class="py-3 px-3 rounded-lg font-medium text-ink hover:bg-surface-2">Services</a>
+        <a href="#products" class="py-3 px-3 rounded-lg font-medium text-ink hover:bg-surface-2">Products</a>
+        <a href="#gallery"  class="py-3 px-3 rounded-lg font-medium text-ink hover:bg-surface-2">Gallery</a>
+        <a href="#contact"  class="py-3 px-3 rounded-lg font-medium text-ink hover:bg-surface-2">Contact</a>
+        <a href="#contact" class="mt-2 btn-primary h-12 rounded-full font-semibold text-sm flex items-center justify-center gap-2">
+          Request Quote <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section id="home" class="relative pt-24 bg-primary text-white overflow-hidden">
+    <!-- Background -->
+    <div class="absolute inset-0 opacity-25 bg-cover bg-center"
+         style="background-image:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1920&q=80')"></div>
+    <div class="absolute inset-0 bg-gradient-to-br from-primary via-primary/95 to-primary-light/70"></div>
+    <!-- Subtle grid -->
+    <div class="absolute inset-0 opacity-[0.07]"
+         style="background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:64px 64px;"></div>
+
+    <div class="relative max-w-[1440px] mx-auto px-5 lg:px-10 py-20 lg:py-28 grid lg:grid-cols-12 gap-12 items-center">
+      <!-- Left -->
+      <div class="lg:col-span-7">
+        <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 mb-6">
+          <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+          <span class="text-[11px] uppercase tracking-[0.18em] font-semibold">12 Hubs Online — 24/7 Rapid Supply</span>
+        </div>
+
+        <h1 class="reveal font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight mb-6">
+          Engineering the <span class="text-accent">Supply Chain</span> of Industrial Excellence
+        </h1>
+
+        <p class="reveal text-white/75 text-lg max-w-2xl mb-8 leading-relaxed">
+          Tier-1 procurement for critical zero-downtime infrastructure. Direct access to certified MRO stock,
+          heavy fluid hydraulics, and high-velocity vendor management.
+        </p>
+
+        <div class="reveal flex flex-wrap items-center gap-3 mb-10">
+          <a href="#contact" class="btn-primary h-12 px-6 rounded-full font-semibold text-sm inline-flex items-center gap-2">
+            <span>Request Instant RFQ</span>
+            <span class="material-symbols-outlined text-[18px]">bolt</span>
+          </a>
+          <a href="#services" class="btn-ghost h-12 px-6 rounded-full font-semibold text-sm inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur">
+            <span>Explore Services</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="reveal grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl">
+          <div class="px-4 py-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur">
+            <div class="flex items-center gap-1.5 text-accent mb-1">
+              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span class="text-[10px] uppercase tracking-wider font-bold">On-Time</span>
+            </div>
+            <p class="font-display font-bold text-xl">99.8%</p>
+          </div>
+          <div class="px-4 py-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur">
+            <div class="flex items-center gap-1.5 text-accent mb-1">
+              <span class="material-symbols-outlined text-[16px]">schedule</span>
+              <span class="text-[10px] uppercase tracking-wider font-bold">SLA</span>
+            </div>
+            <p class="font-display font-bold text-xl">45 min</p>
+          </div>
+          <div class="px-4 py-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur">
+            <div class="flex items-center gap-1.5 text-accent mb-1">
+              <span class="material-symbols-outlined text-[16px]">workspace_premium</span>
+              <span class="text-[10px] uppercase tracking-wider font-bold">Certified</span>
+            </div>
+            <p class="font-display font-bold text-xl">ISO 9001</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: floating card -->
+      <div class="lg:col-span-5 relative">
+        <div class="reveal floaty relative bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+              <span class="text-[11px] uppercase tracking-wider font-semibold">Dispatch Runner</span>
+            </div>
+            <span class="text-[10px] text-white/60 uppercase">12ms</span>
+          </div>
+
+          <div class="relative h-36 rounded-xl overflow-hidden mb-4">
+            <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&q=80"
+                 class="w-full h-full object-cover" alt="Industrial CNC" />
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+              <span class="text-[10px] uppercase font-bold">DC-01 ORD Terminal</span>
+              <span class="px-2 py-0.5 rounded bg-accent text-[10px] font-bold uppercase">In Transit</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between py-2 px-3 rounded-lg bg-white/5">
+              <span class="text-white/70">Hot-Shot Available</span>
+              <span class="font-semibold">14 Couriers</span>
+            </div>
+            <div class="flex justify-between py-2 px-3 rounded-lg bg-white/5">
+              <span class="text-white/70">Traceability</span>
+              <span class="font-semibold">Full MTRs</span>
+            </div>
+            <div class="flex justify-between py-2 px-3 rounded-lg bg-white/5">
+              <span class="text-white/70">Next Outbound</span>
+              <span class="font-semibold text-accent">18:45 CST</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="relative border-t border-white/10 bg-primary/60 backdrop-blur">
+      <div class="max-w-[1440px] mx-auto px-5 lg:px-10 py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div><span class="text-[10px] uppercase tracking-wider text-accent font-bold">Ready Reserve</span>
+          <p class="font-display font-bold text-3xl mt-1">15,000<span class="text-accent">+</span></p>
+          <p class="text-xs text-white/60">OEM SKUs stocked</p></div>
+        <div><span class="text-[10px] uppercase tracking-wider text-accent font-bold">Emergency SLA</span>
+          <p class="font-display font-bold text-3xl mt-1">45<span class="text-accent">min</span></p>
+          <p class="text-xs text-white/60">Hot-shot dispatch</p></div>
+        <div><span class="text-[10px] uppercase tracking-wider text-accent font-bold">Partner Trust</span>
+          <p class="font-display font-bold text-3xl mt-1">98.4<span class="text-accent">%</span></p>
+          <p class="text-xs text-white/60">Client retention</p></div>
+        <div><span class="text-[10px] uppercase tracking-wider text-accent font-bold">Logistics Mesh</span>
+          <p class="font-display font-bold text-3xl mt-1">12<span class="text-accent"> Nodes</span></p>
+          <p class="text-xs text-white/60">Coast-to-coast DCs</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about" class="py-24 bg-surface">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="reveal relative">
+          <div class="absolute -top-6 -left-6 w-32 h-32 bg-accent/10 rounded-full blur-3xl"></div>
+          <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=900&q=80"
+               alt="Industrial facility" class="relative rounded-2xl w-full h-[420px] object-cover shadow-xl" />
+          <div class="absolute -bottom-6 -right-6 bg-white rounded-2xl shadow-xl p-5 max-w-[200px]">
+            <p class="font-display font-bold text-3xl text-primary">25+</p>
+            <p class="text-xs text-muted mt-1">Years powering critical industry</p>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-accent font-bold">About IES</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-primary mt-3 mb-5 leading-tight">
+            Tier-1 supply, engineered for zero downtime.
+          </h2>
+          <p class="text-muted leading-relaxed mb-5">
+            Industrial Essentials Supplier (IES) is a trusted Tier-1 distributor of heavy equipment, precision
+            hydraulic components, and industrial MRO solutions. We keep critical manufacturing lines running
+            with certified stock, expert engineering support, and a coast-to-coast logistics mesh.
+          </p>
+          <p class="text-muted leading-relaxed mb-8">
+            From Fortune 1000 manufacturers to specialized high-precision shops, our clients rely on IES to
+            compress lead times, guarantee traceability, and deliver measurable uptime.
+          </p>
+
+          <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="p-4 rounded-xl bg-surface-2 border border-line">
+              <span class="material-symbols-outlined text-accent mb-2">verified_user</span>
+              <p class="font-semibold text-primary">ISO 9001:2015</p>
+              <p class="text-xs text-muted">Certified quality system</p>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-2 border border-line">
+              <span class="material-symbols-outlined text-accent mb-2">flight_takeoff</span>
+              <p class="font-semibold text-primary">AS9120B</p>
+              <p class="text-xs text-muted">Aerospace distribution</p>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-2 border border-line">
+              <span class="material-symbols-outlined text-accent mb-2">engineering</span>
+              <p class="font-semibold text-primary">Degreed Engineers</p>
+              <p class="text-xs text-muted">24/7 direct access</p>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-2 border border-line">
+              <span class="material-symbols-outlined text-accent mb-2">local_shipping</span>
+              <p class="font-semibold text-primary">12 Hubs</p>
+              <p class="text-xs text-muted">Nationwide coverage</p>
+            </div>
+          </div>
+
+          <a href="#contact" class="inline-flex items-center gap-2 text-primary font-semibold hover:text-accent transition-colors">
+            Talk to our team <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICES ===================== -->
+  <section id="services" class="py-24 bg-surface-2">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div class="max-w-2xl">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-accent font-bold">Our Capabilities</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-primary mt-3">Specialized Industrial Services</h2>
+          <p class="text-muted mt-3">Modular procurement channels engineered to eliminate downtime across continuous production lines, heavy tooling plants, and automated assembly cells.</p>
+        </div>
+        <a href="#contact" class="inline-flex items-center gap-2 font-semibold text-accent hover:text-secondary transition-colors">
+          Download Line Card <span class="material-symbols-outlined text-[18px]">download</span>
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Service 1 -->
+        <div class="reveal bg-white p-7 rounded-2xl border border-line card-hover group">
+          <div class="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary mb-5 group-hover:bg-accent group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined">handyman</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-primary mb-2">Industrial MRO &amp; Consumables</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">Bearings, pneumatic seals, structural fasteners, and OSHA-compliant safety ensembles — all from certified OEMs.</p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">SKF / Timken</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Grade 8</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">SMC</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-line">
+            <span class="text-xs font-bold uppercase text-accent">2-Hour Dispatch</span>
+            <span class="material-symbols-outlined text-muted group-hover:text-accent transition-colors">arrow_forward</span>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="reveal bg-white p-7 rounded-2xl border border-line card-hover group">
+          <div class="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary mb-5 group-hover:bg-accent group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined">precision_manufacturing</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-primary mb-2">Precision Tooling &amp; CNC</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">Carbide end mills, indexable inserts, HSK63 holders, and laser-calibrated metrology for micron tolerances.</p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">±0.0002"</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Sandvik</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Regrinding</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-line">
+            <span class="text-xs font-bold uppercase text-accent">Traceability Certs</span>
+            <span class="material-symbols-outlined text-muted group-hover:text-accent transition-colors">arrow_forward</span>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="reveal bg-white p-7 rounded-2xl border border-line card-hover group">
+          <div class="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary mb-5 group-hover:bg-accent group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined">water_drop</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-primary mb-2">Heavy Fluid Power &amp; Hydraulics</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">Variable displacement pumps, proportional valves, ISO 4406 cleanliness systems, and custom crimped hoses.</p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">10,000 PSI</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Parker</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Eaton</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-line">
+            <span class="text-xs font-bold uppercase text-accent">Certified Assemblies</span>
+            <span class="material-symbols-outlined text-muted group-hover:text-accent transition-colors">arrow_forward</span>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="reveal bg-white p-7 rounded-2xl border border-line card-hover group">
+          <div class="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary mb-5 group-hover:bg-accent group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined">memory</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-primary mb-2">Automation &amp; Electrical</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">Fieldbus I/O, PLCs, VFDs, safety relays, and continuous condition sensors — ready for same-day dispatch.</p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Siemens</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Rockwell</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">IP69K</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-line">
+            <span class="text-xs font-bold uppercase text-accent">Same-Day Stock</span>
+            <span class="material-symbols-outlined text-muted group-hover:text-accent transition-colors">arrow_forward</span>
+          </div>
+        </div>
+
+        <!-- Service 5 -->
+        <div class="reveal bg-white p-7 rounded-2xl border border-line card-hover group">
+          <div class="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary mb-5 group-hover:bg-accent group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined">inventory_2</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-primary mb-2">Vendor-Managed Inventory</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">RFID smart lockers, weight-sensor replenishment, point-of-use tracking, and automated EDI/ERP integration.</p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Zero Stock-Out</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">RFID</span>
+            <span class="px-2 py-0.5 bg-surface-2 rounded text-[11px] text-muted">Consignment</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-line">
+            <span class="text-xs font-bold uppercase text-accent">Auto Reorder</span>
+            <span class="material-symbols-outlined text-muted group-hover:text-accent transition-colors">arrow_forward</span>
+          </div>
+        </div>
+
+        <!-- Service 6 -->
+        <div class="reveal bg-primary text-white p-7 rounded-2xl border border-primary-light card-hover group relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-accent"></div>
+          <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-accent mb-5 group-hover:bg-accent group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined">e911_emergency</span>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">Emergency Dispatch</h3>
+          <p class="text-sm text-white/70 leading-relaxed mb-4">Round-the-clock rapid response teams with mobile test benches, laser aligners, and factory-authorized engineers.</p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <span class="px-2 py-0.5 bg-white/10 rounded text-[11px] text-white/80">24/7/365</span>
+            <span class="px-2 py-0.5 bg-white/10 rounded text-[11px] text-white/80">Millwrights</span>
+            <span class="px-2 py-0.5 bg-white/10 rounded text-[11px] text-white/80">45-min</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/15">
+            <span class="text-xs font-bold uppercase text-accent flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span> Live Hot-Shot
+            </span>
+            <span class="material-symbols-outlined text-white/60 group-hover:text-accent transition-colors">arrow_forward</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRODUCTS ===================== -->
+  <section id="products" class="py-24 bg-surface">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10">
+      <div class="reveal text-center max-w-2xl mx-auto mb-14">
+        <span class="text-[11px] uppercase tracking-[0.2em] text-accent font-bold">Product Catalog</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-primary mt-3">Featured Industrial Products</h2>
+        <p class="text-muted mt-3">A curated selection of our most-requested components — all available from stock with same-day dispatch.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Product 1 -->
+        <div class="reveal bg-white rounded-2xl border border-line overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden bg-surface-2">
+            <img src="https://images.unsplash.com/photo-1581092335397-9583eb92d232?w=600&q=80"
+                 alt="Hydraulic pump" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            <span class="absolute top-3 left-3 px-2 py-1 bg-white/90 backdrop-blur rounded text-[10px] font-bold uppercase text-primary">In Stock</span>
+          </div>
+          <div class="p-5">
+            <p class="text-[11px] uppercase tracking-wider text-accent font-bold mb-1">Hydraulics</p>
+            <h3 class="font-semibold text-primary mb-2">Variable Displacement Piston Pump</h3>
+            <p class="text-xs text-muted mb-4">10,000 PSI rated — Parker / Eaton compatible.</p>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted">From <strong class="text-primary">$1,240</strong></span>
+              <a href="#contact" class="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center text-primary hover:bg-accent hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="reveal bg-white rounded-2xl border border-line overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden bg-surface-2">
+            <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=600&q=80"
+                 alt="CNC tooling" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            <span class="absolute top-3 left-3 px-2 py-1 bg-white/90 backdrop-blur rounded text-[10px] font-bold uppercase text-primary">In Stock</span>
+          </div>
+          <div class="p-5">
+            <p class="text-[11px] uppercase tracking-wider text-accent font-bold mb-1">CNC Tooling</p>
+            <h3 class="font-semibold text-primary mb-2">Solid Carbide End Mill Set</h3>
+            <p class="text-xs text-muted mb-4">±0.0002" calibration — Sandvik certified.</p>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted">From <strong class="text-primary">$380</strong></span>
+              <a href="#contact" class="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center text-primary hover:bg-accent hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="reveal bg-white rounded-2xl border border-line overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden bg-surface-2">
+            <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&q=80"
+                 alt="Bearings" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            <span class="absolute top-3 left-3 px-2 py-1 bg-white/90 backdrop-blur rounded text-[10px] font-bold uppercase text-primary">In Stock</span>
+          </div>
+          <div class="p-5">
+            <p class="text-[11px] uppercase tracking-wider text-accent font-bold mb-1">MRO</p>
+            <h3 class="font-semibold text-primary mb-2">Precision Rolling Bearings</h3>
+            <p class="text-xs text-muted mb-4">SKF / Timken — Grade 8 fasteners included.</p>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted">From <strong class="text-primary">$95</strong></span>
+              <a href="#contact" class="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center text-primary hover:bg-accent hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 4 -->
+        <div class="reveal bg-white rounded-2xl border border-line overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden bg-surface-2">
+            <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=600&q=80"
+                 alt="PLC" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            <span class="absolute top-3 left-3 px-2 py-1 bg-white/90 backdrop-blur rounded text-[10px] font-bold uppercase text-primary">In Stock</span>
+          </div>
+          <div class="p-5">
+            <p class="text-[11px] uppercase tracking-wider text-accent font-bold mb-1">Automation</p>
+            <h3 class="font-semibold text-primary mb-2">Industrial PLC Module</h3>
+            <p class="text-xs text-muted mb-4">Siemens / Rockwell — IP69K rated, IO-Link.</p>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted">From <strong class="text-primary">$620</strong></span>
+              <a href="#contact" class="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center text-primary hover:bg-accent hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal text-center mt-12">
+        <a href="#contact" class="inline-flex btn-primary h-12 px-8 rounded-full font-semibold text-sm items-center gap-2">
+          <span>Request Full Catalog</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GALLERY ===================== -->
+  <section id="gallery" class="py-24 bg-surface-2">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div class="max-w-2xl">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-accent font-bold">Gallery</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-primary mt-3">Inside Our Industrial Operations</h2>
+          <p class="text-muted mt-3">Facilities, equipment, and field deployments that power our customers' uptime.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="gallery-item reveal relative rounded-2xl overflow-hidden h-64 lg:h-80 lg:col-span-2">
+          <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1200&q=80"
+               alt="Automated plant" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent flex items-end p-5">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-accent font-bold">DC-01 Chicago</p>
+              <p class="text-white font-display font-bold text-lg">Automated Fulfillment Hub</p>
+            </div>
+          </div>
+        </div>
+        <div class="gallery-item reveal relative rounded-2xl overflow-hidden h-64 lg:h-80">
+          <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=800&q=80"
+               alt="Machining" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal relative rounded-2xl overflow-hidden h-64 lg:h-80">
+          <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&q=80"
+               alt="Hydraulic" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal relative rounded-2xl overflow-hidden h-64 lg:h-80">
+          <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&q=80"
+               alt="CNC" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal relative rounded-2xl overflow-hidden h-64 lg:h-80 lg:col-span-2">
+          <img src="https://images.unsplash.com/photo-1516937941344-00b4e0337589?w=1200&q=80"
+               alt="Warehouse" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent flex items-end p-5">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-accent font-bold">DC-04 Houston</p>
+              <p class="text-white font-display font-bold text-lg">Heavy Fluid Power Terminal</p>
+            </div>
+          </div>
+        </div>
+        <div class="gallery-item reveal relative rounded-2xl overflow-hidden h-64 lg:h-80">
+          <img src="https://images.unsplash.com/photo-1581092335397-9583eb92d232?w=800&q=80"
+               alt="Pumps" class="w-full h-full object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT / FORM ===================== -->
+  <section id="contact" class="py-24 bg-surface">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10">
+      <div class="grid lg:grid-cols-2 gap-12 items-start">
+
+        <!-- Left: info -->
+        <div class="reveal">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-accent font-bold">Contact &amp; RFQ</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-primary mt-3 mb-4">Talk to an Applications Engineer</h2>
+          <p class="text-muted leading-relaxed mb-8">
+            Submit your RFQ or schedule a consultation. Our team responds within 15 minutes during business hours.
+            For emergencies, call our 24/7 hotline.
+          </p>
+
+          <div class="space-y-4 mb-8">
+            <div class="flex items-start gap-4 p-4 rounded-xl bg-surface-2 border border-line">
+              <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined text-[20px]">call</span>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-muted font-bold">24/7 Hotline</p>
+                <a href="tel:18004377761" class="font-display font-bold text-primary hover:text-accent transition-colors">1-800-IES-PRO1</a>
+              </div>
+            </div>
+            <div class="flex items-start gap-4 p-4 rounded-xl bg-surface-2 border border-line">
+              <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined text-[20px]">mail</span>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-muted font-bold">Email</p>
+                <a href="mailto:rfq@ies-industrial.com" class="font-display font-bold text-primary hover:text-accent transition-colors">rfq@ies-industrial.com</a>
+              </div>
+            </div>
+            <div class="flex items-start gap-4 p-4 rounded-xl bg-surface-2 border border-line">
+              <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined text-[20px]">schedule</span>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-muted font-bold">Emergency Dispatch</p>
+                <p class="font-display font-bold text-primary">45-min hot-shot guarantee</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 p-4 rounded-xl bg-accent/5 border border-accent/20">
+            <span class="material-symbols-outlined text-accent">verified</span>
+            <p class="text-sm text-muted">All inquiries encrypted &amp; NDA-protected. ISO 9001:2015 certified quality process.</p>
+          </div>
+        </div>
+
+        <!-- Right: form -->
+        <form class="reveal bg-white rounded-2xl border border-line p-8 shadow-sm" action="#" method="POST">
+          <div class="grid sm:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-bold text-muted mb-2" for="name">Full Name *</label>
+              <input id="name" name="name" type="text" required placeholder="John Carter"
+                     class="field w-full h-12 px-4 rounded-xl bg-surface-2 border border-line text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-bold text-muted mb-2" for="company">Company *</label>
+              <input id="company" name="company" type="text" required placeholder="Apex Manufacturing"
+                     class="field w-full h-12 px-4 rounded-xl bg-surface-2 border border-line text-sm" />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-[11px] uppercase tracking-wider font-bold text-muted mb-2" for="email">Work Email *</label>
+            <input id="email" name="email" type="email" required placeholder="john@apex.com"
+                   class="field w-full h-12 px-4 rounded-xl bg-surface-2 border border-line text-sm" />
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-[11px] uppercase tracking-wider font-bold text-muted mb-2" for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" placeholder="+1 (555) 123-4567"
+                   class="field w-full h-12 px-4 rounded-xl bg-surface-2 border border-line text-sm" />
+          </div>
+
+          <div class="mb-5">
+            <label class="block text-[11px] uppercase tracking-wider font-bold text-muted mb-2" for="message">Message / RFQ Details *</label>
+            <textarea id="message" name="message" required rows="5" placeholder="Describe your parts, quantities, or emergency requirement..."
+                      class="field w-full px-4 py-3 rounded-xl bg-surface-2 border border-line text-sm resize-y"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary w-full h-12 rounded-full font-semibold text-sm flex items-center justify-center gap-2">
+            <span>Submit RFQ Request</span>
+            <span class="material-symbols-outlined text-[18px]">send</span>
+          </button>
+          <p class="text-xs text-muted text-center mt-3">We reply within 15 minutes. For emergencies, call 1-800-IES-PRO1.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FINAL CTA ===================== -->
+  <section class="py-20 bg-primary text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-20 bg-cover bg-center"
+         style="background-image:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1600&q=80')"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/95 to-primary-light/80"></div>
+    <div class="relative max-w-[1440px] mx-auto px-5 lg:px-10">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div class="max-w-2xl">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="w-2.5 h-2.5 rounded-full bg-accent animate-ping"></span>
+            <span class="text-[11px] uppercase tracking-[0.2em] font-bold text-accent">Procurement Ready</span>
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl leading-tight">Have an Emergency Line-Down or Active RFQ?</h2>
+          <p class="text-white/70 mt-3">Connect directly with an on-duty applications engineer. Upload your drawings or BOM for expedited same-day quoting.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 shrink-0 w-full lg:w-auto">
+          <a href="#contact" class="btn-primary h-12 px-6 rounded-full font-semibold text-sm flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">send</span> Submit RFQ
+          </a>
+          <a href="tel:18004377761" class="btn-ghost h-12 px-6 rounded-full font-semibold text-sm flex items-center justify-center gap-2 bg-white/10 border border-white/20">
+            <span class="material-symbols-outlined text-[18px]">call</span> 1-800-IES-PRO1
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-surface-2 border-t border-line">
+    <div class="max-w-[1440px] mx-auto px-5 lg:px-10 py-16">
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <img src="{% static 'core/images/ies-logo.png' %}" alt="IES logo" class="logo-img" />
+            <div class="flex flex-col leading-tight">
+              <span class="font-display font-bold text-primary">IES</span>
+              <span class="text-[10px] uppercase tracking-[0.15em] text-muted">Industrial Essentials</span>
+            </div>
+          </div>
+          <p class="text-sm text-muted leading-relaxed mb-4">Tier-1 distributor of heavy equipment, precision hydraulics, and industrial MRO solutions engineered for critical manufacturing.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 bg-white border border-line rounded text-[10px] font-bold uppercase text-primary">ISO 9001:2015</span>
+            <span class="px-2.5 py-1 bg-white border border-line rounded text-[10px] font-bold uppercase text-primary">AS9120B</span>
+            <span class="px-2.5 py-1 bg-white border border-line rounded text-[10px] font-bold uppercase text-primary">OSHA Safe</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-primary uppercase text-sm mb-4">Supply Operations</h4>
+          <ul class="space-y-2 text-sm text-muted">
+            <li>Midwest Hub: Chicago, IL (DC-01)</li>
+            <li>Gulf Coast: Houston, TX (DC-04)</li>
+            <li>Pacific NW: Seattle, WA (DC-07)</li>
+            <li>East Coast: Newark, NJ (DC-02)</li>
+            <li class="pt-2 text-accent font-bold uppercase text-[11px]">Same-Day Freight Guarantee</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-primary uppercase text-sm mb-4">Quick Links</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#home" class="text-muted hover:text-accent transition-colors">Home</a></li>
+            <li><a href="#about" class="text-muted hover:text-accent transition-colors">About Us</a></li>
+            <li><a href="#services" class="text-muted hover:text-accent transition-colors">Services</a></li>
+            <li><a href="#products" class="text-muted hover:text-accent transition-colors">Products</a></li>
+            <li><a href="#gallery" class="text-muted hover:text-accent transition-colors">Gallery</a></li>
+            <li><a href="#contact" class="text-muted hover:text-accent transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-primary uppercase text-sm mb-4">Procurement Bulletins</h4>
+          <p class="text-sm text-muted mb-4">Monthly commodity pricing, tariffs, and warehouse allocation updates.</p>
+          <form class="flex gap-2">
+            <input type="email" placeholder="procurement@enterprise.com"
+                   class="field flex-1 h-10 px-3 rounded-lg bg-white border border-line text-sm" />
+            <button type="button" class="btn-primary h-10 px-4 rounded-lg font-semibold text-xs uppercase">Join</button>
+          </form>
+          <div class="flex items-center gap-2 text-muted mt-3">
+            <span class="material-symbols-outlined text-[16px]">shield</span>
+            <span class="text-xs">Encrypted Enterprise Feed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 border-t border-line flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-muted">© 2025 Industrial Essentials Supplier (IES) Corp. All specifications subject to change without notice.</p>
+        <div class="flex items-center gap-6 text-xs uppercase tracking-wider text-muted">
+          <a href="#" class="hover:text-primary transition-colors">Terms</a>
+          <a href="#" class="hover:text-primary transition-colors">Compliance</a>
+          <a href="#" class="hover:text-primary transition-colors">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+      menuIcon.textContent = mobileMenu.classList.contains('open') ? 'close' : 'menu';
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        menuIcon.textContent = 'menu';
+      });
+    });
+
+    // Active nav based on scroll position
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+
+    sections.forEach(section => observer.observe(section));
+
+    // Reveal on scroll
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<style>
+  .ies-footer{min-height:300px;box-sizing:border-box;padding:48px 0 22px;background:#211f72;color:#fff;font:16px/1.6 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;justify-content:space-between}
+  .ies-footer-inner{width:min(1240px,calc(100% - 48px));margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .ies-footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:48px;padding-bottom:34px}
+  .ies-footer-brand{display:inline-block;color:#f15a24!important;font-size:1.8rem!important;font-weight:800;letter-spacing:.07em;line-height:1;text-decoration:none}
+  .ies-footer-tagline{max-width:290px;margin:12px 0 0;color:rgba(255,255,255,.82);font-size:.91rem}
+  .ies-footer h3{margin:8px 0 16px;color:#fff;font-size:1.2rem}
+  .ies-footer a,.ies-footer p{color:rgba(255,255,255,.9);font-size:1.05rem;line-height:1.6}
+  .ies-footer-links{display:grid;gap:10px}.ies-footer-links a{text-decoration:none;overflow-wrap:anywhere}.ies-footer-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+  .ies-footer-legal{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.24);color:rgba(255,255,255,.82);font-size:.9rem}
+  .ies-footer-values{display:flex;flex-wrap:wrap;gap:24px;color:rgba(255,255,255,.82);font-size:1rem;font-weight:650}
+  @media(max-width:980px){.ies-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.ies-footer{padding:36px 0 20px}.ies-footer-inner{width:calc(100% - 32px)}.ies-footer-grid{grid-template-columns:1fr;gap:24px}.ies-footer-values{gap:14px}}
+</style>
+<footer class="ies-footer"><div class="ies-footer-inner">
+  <div class="ies-footer-grid">
+    <div><a class="ies-footer-brand" href="{% url 'home' %}" aria-label="IES home">IES</a><p class="ies-footer-tagline">Industrial products and specialist services for construction, manufacturing, maritime, and offshore sectors.</p></div>
+    <div><h3>Services</h3><div class="ies-footer-links"><a href="{% url 'home' %}#services">Blasting &amp; painting</a><a href="{% url 'home' %}#services">Scaffolding</a><a href="{% url 'home' %}#services">Welding &amp; metal construction</a><a href="{% url 'service-rope-access' %}">Rope access</a></div></div>
+    <div><h3>Explore IES</h3><div class="ies-footer-links"><a href="{% url 'home' %}#about">About IES</a><a href="{% url 'product' %}">Products &amp; supplies</a><a href="{% url 'home' %}#contact">Contact</a></div></div>
+    <div><h3>Work with IES</h3><div class="ies-footer-links"><a href="{% url 'careers' %}">Careers</a><a href="{% url 'vacancies' %}">Job vacancies</a><a href="{% url 'clients_partners' %}">Clients &amp; Partners</a></div></div>
+  </div>
+  <div class="ies-footer-legal"><span>© 2026 IES SARL. All rights reserved.</span><span class="ies-footer-values"><span>Built on Trust</span><span>Safety First</span><span>Quality Assured</span></span></div>
+</div></footer>
