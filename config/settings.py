@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,6 +32,8 @@ if not DEBUG and SECRET_KEY.startswith('django-insecure-'):
 
 _hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
 ALLOWED_HOSTS = [host.strip() for host in _hosts.split(',') if host.strip()]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise RuntimeError('Set DJANGO_ALLOWED_HOSTS to the public hostname(s) in production.')
 CSRF_TRUSTED_ORIGINS = [
     origin.strip() for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
@@ -85,12 +88,38 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    database_url = urlparse(DATABASE_URL)
+    if database_url.scheme not in {'postgres', 'postgresql'}:
+        raise RuntimeError('DATABASE_URL must use PostgreSQL in production.')
+    database_options = {
+        key: values[-1]
+        for key, values in parse_qs(database_url.query).items()
     }
-}
+    if not DEBUG:
+        database_options.setdefault('sslmode', 'require')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(database_url.path.lstrip('/')),
+            'USER': unquote(database_url.username or ''),
+            'PASSWORD': unquote(database_url.password or ''),
+            'HOST': database_url.hostname or '',
+            'PORT': str(database_url.port or ''),
+            'CONN_MAX_AGE': 600,
+            'OPTIONS': database_options,
+        }
+    }
+elif DEBUG:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+else:
+    raise RuntimeError('Set DATABASE_URL to a persistent production database.')
 
 
 # Password validation
@@ -133,17 +162,23 @@ STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
-MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
+_media_root = os.environ.get('DJANGO_MEDIA_ROOT', str(BASE_DIR / 'media') if DEBUG else '')
+if not DEBUG and not _media_root:
+    raise RuntimeError('Set DJANGO_MEDIA_ROOT to a persistent media directory in production.')
+MEDIA_ROOT = Path(_media_root)
 
 # Honor the HTTPS proxy headers used by common WSGI hosts.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
-SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
-SECURE_HSTS_PRELOAD = not DEBUG
+SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '3600' if not DEBUG else '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get('DJANGO_HSTS_INCLUDE_SUBDOMAINS', 'false').lower() in {'1', 'true', 'yes', 'on'}
+SECURE_HSTS_PRELOAD = os.environ.get('DJANGO_HSTS_PRELOAD', 'false').lower() in {'1', 'true', 'yes', 'on'}
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 
 # Email
@@ -156,11 +191,14 @@ MAILERS = {
             'django.core.mail.backends.console.EmailBackend' if DEBUG
             else 'django.core.mail.backends.smtp.EmailBackend',
         ),
-        'HOST': os.environ.get('DJANGO_EMAIL_HOST', ''),
-        'PORT': int(os.environ.get('DJANGO_EMAIL_PORT', '587')),
-        'HOST_USER': os.environ.get('DJANGO_EMAIL_HOST_USER', ''),
-        'HOST_PASSWORD': os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', ''),
-        'USE_TLS': os.environ.get('DJANGO_EMAIL_USE_TLS', 'true').lower() in {'1', 'true', 'yes', 'on'},
-        'DEFAULT_FROM_EMAIL': os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'webmaster@localhost'),
+        'OPTIONS': {} if DEBUG else {
+            'host': os.environ.get('DJANGO_EMAIL_HOST'),
+            'port': int(os.environ.get('DJANGO_EMAIL_PORT', '587')),
+            'username': os.environ.get('DJANGO_EMAIL_HOST_USER', ''),
+            'password': os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', ''),
+            'use_tls': os.environ.get('DJANGO_EMAIL_USE_TLS', 'true').lower() in {'1', 'true', 'yes', 'on'},
+            'use_ssl': os.environ.get('DJANGO_EMAIL_USE_SSL', 'false').lower() in {'1', 'true', 'yes', 'on'},
+        },
     },
 }
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'webmaster@localhost')
