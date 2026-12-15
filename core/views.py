@@ -1,13 +1,11 @@
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
-from django.db.models import Count, Q
+from django.shortcuts import render
+from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.utils.dateparse import parse_date
-from .models import InternshipApplication, JobVacancy, Product, ProductCategory, ProductEnquiry
+from .models import InternshipApplication, JobVacancy
 
 # Create your views here.
 def home(request):
@@ -194,160 +192,6 @@ def service_detail(request, service_slug):
     if service is None:
         raise Http404("Service not found")
     return render(request, "core/service_detail.html", {"service": service})
-
-
-def product(request):
-    categories = ProductCategory.objects.filter(is_active=True).annotate(
-        product_count=Count("products", filter=Q(products__is_active=True), distinct=True)
-    )
-    return render(request, "core/product.html", {"categories": categories})
-
-
-def product_category(request, category_slug):
-    category = get_object_or_404(ProductCategory, slug=category_slug, is_active=True)
-    products = category.products.filter(is_active=True).prefetch_related("categories")
-    return render(request, "core/product_category.html", {"category": category, "products": products})
-
-
-def product_detail(request, product_slug):
-    product = get_object_or_404(Product.objects.prefetch_related("categories"), slug=product_slug, is_active=True)
-    errors = {}
-    form_data = {"quantity": "1"}
-    submitted = request.GET.get("enquiry") == "sent"
-    if request.method == "POST":
-        form_data = {key: request.POST.get(key, "").strip() for key in ("name", "organization", "email", "phone", "quantity", "message")}
-        if not form_data["name"]:
-            errors["name"] = "Enter your name."
-        try:
-            validate_email(form_data["email"])
-        except ValidationError:
-            errors["email"] = "Enter a valid email address."
-        try:
-            quantity = int(form_data["quantity"])
-            if quantity < 1:
-                raise ValueError
-        except (TypeError, ValueError):
-            quantity = 1
-            errors["quantity"] = "Enter a quantity of at least one."
-        if not errors:
-            ProductEnquiry.objects.create(
-                product=product,
-                name=form_data["name"],
-                organization=form_data["organization"],
-                email=form_data["email"],
-                phone=form_data["phone"],
-                quantity=quantity,
-                message=form_data["message"],
-            )
-            return redirect(f"{reverse('product-detail', kwargs={'product_slug': product.slug})}?enquiry=sent")
-    return render(request, "core/product_detail.html", {
-        "product": product,
-        "errors": errors,
-        "form_data": form_data,
-        "submitted": submitted,
-    })
-
-
-def cart_add(request, product_slug):
-    if request.method != "POST":
-        return redirect("product-detail", product_slug=product_slug)
-    product = get_object_or_404(Product, slug=product_slug, is_active=True)
-    if product.availability == Product.Availability.UNAVAILABLE:
-        return redirect("product-detail", product_slug=product.slug)
-    try:
-        quantity = max(1, min(999, int(request.POST.get("quantity", "1"))))
-    except (TypeError, ValueError):
-        quantity = 1
-    cart = request.session.get("shopping_cart", {})
-    product_id = str(product.pk)
-    cart[product_id] = min(999, int(cart.get(product_id, 0)) + quantity)
-    request.session["shopping_cart"] = cart
-    next_url = request.POST.get("next", "")
-    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
-        return redirect(next_url)
-    return redirect("cart")
-
-
-def _cart_rows(request):
-    cart = request.session.get("shopping_cart", {})
-    products = Product.objects.filter(pk__in=cart.keys(), is_active=True).prefetch_related("categories")
-    rows = []
-    valid_cart = {}
-    for item in products:
-        try:
-            quantity = max(1, min(999, int(cart.get(str(item.pk), 1))))
-        except (TypeError, ValueError):
-            continue
-        valid_cart[str(item.pk)] = quantity
-        rows.append({"product": item, "quantity": quantity, "line_total": item.price * quantity if item.price is not None else None})
-    if valid_cart != cart:
-        request.session["shopping_cart"] = valid_cart
-    return rows
-
-
-def cart(request):
-    errors = {}
-    form_data = {"name": "", "email": "", "phone": "", "organization": ""}
-    submitted = request.GET.get("submitted") == "1"
-    if request.method == "POST":
-        action = request.POST.get("action", "")
-        current_cart = request.session.get("shopping_cart", {})
-        if action == "update":
-            product_id = request.POST.get("product_id", "")
-            try:
-                quantity = int(request.POST.get("quantity", "1"))
-                if quantity < 1 or quantity > 999:
-                    raise ValueError
-                if product_id in current_cart:
-                    current_cart[product_id] = quantity
-                    request.session["shopping_cart"] = current_cart
-            except (TypeError, ValueError):
-                pass
-            return redirect("cart")
-        if action == "remove":
-            current_cart.pop(request.POST.get("product_id", ""), None)
-            request.session["shopping_cart"] = current_cart
-            return redirect("cart")
-        if action == "clear":
-            request.session["shopping_cart"] = {}
-            return redirect("cart")
-        if action == "submit":
-            form_data = {key: request.POST.get(key, "").strip() for key in form_data}
-            if not form_data["name"]:
-                errors["name"] = "Enter your name."
-            try:
-                validate_email(form_data["email"])
-            except ValidationError:
-                errors["email"] = "Enter a valid email address."
-            rows = _cart_rows(request)
-            if not rows:
-                errors["cart"] = "Add at least one available product before sending your request."
-            if not errors:
-                for row in rows:
-                    item = row["product"]
-                    price_note = f" Indicative guide price shown: {item.price:,.0f} FCFA each." if item.price is not None else " No guide price is currently listed."
-                    ProductEnquiry.objects.create(
-                        product=item,
-                        name=form_data["name"],
-                        organization=form_data["organization"],
-                        email=form_data["email"],
-                        phone=form_data["phone"],
-                        quantity=row["quantity"],
-                        message=f"Online shopping basket request. Please confirm current availability and final pricing.{price_note}",
-                    )
-                request.session["shopping_cart"] = {}
-                return redirect(f"{reverse('cart')}?submitted=1")
-    rows = _cart_rows(request)
-    priced_subtotal = sum((row["line_total"] for row in rows if row["line_total"] is not None), start=0)
-    has_unpriced = any(row["line_total"] is None for row in rows)
-    return render(request, "core/cart.html", {
-        "rows": rows,
-        "errors": errors,
-        "form_data": form_data,
-        "submitted": submitted,
-        "priced_subtotal": priced_subtotal,
-        "has_unpriced": has_unpriced,
-    })
 
 
 def clients_partners(request):

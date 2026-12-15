@@ -15,7 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
+from django.views.generic import RedirectView
 from core import views
 
 urlpatterns = [
@@ -28,11 +29,7 @@ urlpatterns = [
     path("services/metal-construction-welding/", views.service_detail, {"service_slug": "metal-welding"}, name="service-metal-welding"),
     path("services/rope-access/", views.service_detail, {"service_slug": "rope-access"}, name="service-rope-access"),
     path("services/thermal-insulation/", views.service_detail, {"service_slug": "thermal-insulation"}, name="service-thermal-insulation"),
-    path("products/", views.product, name="product"),
-    path("products/services/<slug:category_slug>/", views.product_category, name="product-category"),
-    path("products/item/<slug:product_slug>/", views.product_detail, name="product-detail"),
-    path("cart/", views.cart, name="cart"),
-    path("cart/add/<slug:product_slug>/", views.cart_add, name="cart-add"),
+    re_path(r"^products(?:/.*)?$", RedirectView.as_view(url="/#products", permanent=False), name="product"),
     path("careers/", views.careers, name="careers"),
     path("vacancies/", views.vacancies, name="vacancies"),
     path("clients-partners/", views.clients_partners, name="clients_partners"),
